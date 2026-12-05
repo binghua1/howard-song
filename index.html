@@ -325,6 +325,11 @@
         title: "Howard是帥潮，因為他潮帥",
         src: "songs/song7.mp3",
         lyricsFile: "lyrics/song7.txt"
+      },
+      {
+        title: "皞皞喆喆一起去日本 <3",
+        src: "songs/song8.mp3",
+        lyricsFile: "lyrics/song8.txt"
       }
     ];
 
@@ -372,13 +377,14 @@
 
         card.innerHTML = `
           <div>
-            <h2>${song.title}</h2>
+            <h2></h2>
             <div class="play-hint" id="hint-${index}"></div>
           </div>
           <button class="big-play-btn" onclick="event.stopPropagation(); playSong(${index});">
             <span class="play-icon">&#9658;</span> 播放
           </button>
         `;
+        card.querySelector('h2').textContent = song.title;
         playlistContainer.appendChild(card);
       });
     }
@@ -411,11 +417,18 @@
     let currentLyrics = [];
 
     async function showLyrics(index) {
+      const { title, lyricsFile } = songs[index];
+      if (!lyricsFile) {
+        closeLyrics();
+        return;
+      }
+
       lyricsPanel.style.display = 'block';
-      panelTitle.innerText = songs[index].title;
+      panelTitle.innerText = title;
       panelBody.innerHTML = '<span style="color:#bbb">載入中...</span>';
 
-      const lyricsText = await loadLyrics(songs[index].lyricsFile);
+      const lyricsText = await loadLyrics(lyricsFile);
+      if (index !== currentSongIndex) return;
       currentLyrics = lyricsText.split(/\r?\n/).filter(line => line.trim().length > 0);
       panelBody.innerHTML = currentLyrics.map((l, i) => `<div class=\"lyrics-line\" id=\"lyric-line-${i}\">${l}</div>`).join('');
 
